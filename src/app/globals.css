@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/* Tokens de diseño — docs/DISENO.md §2 (paleta heredada de NexusLib) */
+:root {
+  --bg: #0b0e14;
+  --ink: #000000;
+  --panel: #1b2838;
+  --panel-deep: #101824;
+  --accent: #66c0f4;
+  --accent-text: #9fd0f7;
+  --muted: #a0aec0;
+  --bright: #ffffff;
+  --text: #c7d5e0;
+  --on-accent: #0b0e14;
+  --success: #5ba32b;
+  --success-text: #8fe35e;
+  --danger: #c93b3b;
+  --danger-text: #ff8585;
+  --warning: #d6a918;
+  --warning-text: #f4d03f;
+  --gold: #ffd700;
+  --links: #7ee0a3;
+  --discord: #5865f2;
+  --angel-color: #f59e0b;
+  --talmai-color: #f472b6;
+
+  --t-micro: 100ms;
+  --t-fast: 150ms;
+  --t-base: 220ms;
+  --t-slow: 320ms;
+  --t-pop: 260ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --radius-sm: 8px;
+  --radius-base: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 0.35);
+  --shadow-base: 0 6px 20px rgb(0 0 0 / 0.4);
+  --shadow-popover: 0 16px 48px rgb(0 0 0 / 0.5);
+  --shadow-glow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
+
+  --layer-sticky: 600;
+  --layer-dropdown: 900;
+  --layer-toast: 1000;
+  --layer-modal: 10000;
+}
+
+/* Expone los tokens como utilidades Tailwind (bg-panel, text-muted, …) */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-panel: var(--panel);
+  --color-panel-deep: var(--panel-deep);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-muted: var(--muted);
+  --color-bright: var(--bright);
+  --color-body: var(--text);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-success-text: var(--success-text);
+  --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
+  --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
+  --color-gold: var(--gold);
+  --color-links: var(--links);
+  --color-discord: var(--discord);
+  --color-angel: var(--angel-color);
+  --color-talmai: var(--talmai-color);
+
+  --radius-sm: var(--radius-sm);
+  --radius-base: var(--radius-base);
+  --radius-lg: var(--radius-lg);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-base: var(--shadow-base);
+  --shadow-popover: var(--shadow-popover);
+  --shadow-glow: var(--shadow-glow);
+}
+
+html {
+  overflow-x: clip;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+}
+
+/* Scrollbar oculta — norma global (DISENO.md §5) */
+* {
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
