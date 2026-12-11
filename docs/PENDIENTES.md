@@ -27,13 +27,14 @@ documenta los nombres.
 - [x] `DISCORD_GUILD_ID=1579138564728295444` guardado en `job_agent/.env`
 - [x] Taxonomía de `job_types` definida:
   `bim-estructural`, `gis-geomatica`, `datos-ambientales`.
-- [ ] Crear canales: uno por tipo × persona +
-    `#match-angel-bim-estructural`, `#match-talmai-bim-estructural`,
-    `#match-angel-gis-geomatica`, `#match-talmai-gis-geomatica`,
-    `#match-angel-datos-ambientales`, `#match-talmai-datos-ambientales`,
-    y canal conjunto `#matches`.
-- [ ] Invitar el bot de NexusLib (`1576775357464449097`) con permisos:
-  Ver canal, Enviar mensajes, Insertar enlaces, Adjuntar archivos.
+- [x] Canales creados (confirmado por el usuario):
+  `#match-angel-bim-estructural`, `#match-talmai-bim-estructural`,
+  `#match-angel-gis-geomatica`, `#match-talmai-gis-geomatica`,
+  `#match-angel-datos-ambientales`, `#match-talmai-datos-ambientales`,
+  `#matches`.
+- [x] Bot de NexusLib (`1576775357464449097`) invitado y autorizado en el servidor.
+- [ ] Código de notificación integrado con la ingesta (ver
+  `src/lib/discord-notify.ts` y `src/lib/ingest.ts`).
 
 ## 3. Keys de fuentes de empleo (Fase 2 — conectores)
 
@@ -59,8 +60,12 @@ JobsPipe, DataForSEO, TheirStack, Apify — ver `docs/FUENTES.md`.
 ## 4. Decisiones de producto pendientes
 
 - [ ] **Taxonomía de `job_types`** — qué tipos de empleo importan
-  (define canales Discord y `jobs.job_type`). Propuesta base: derivar
-  de los perfiles de búsqueda de cada persona.
+  (define canales Discord y `jobs.job_type`). Taxonomía definida:
+  `bim-estructural`, `gis-geomatica`, `datos-ambientales`.
+- [ ] **Preferencia remoto** — ambos perfiles indican "Venezuela · Remoto"
+  en sus CVs. Al crear los `search_profiles`, poner
+  `workMode = 'remote'` como valor por defecto para Angel y Talmai, para
+  que la ingesta filtre/priorice trabajos 100% remotos.
 - [ ] **Geo** — ¿España only, Portugal (Landing.jobs), remoto global,
   Brasil? Afecta qué keys hacen falta y qué conectores activar.
 - [ ] **Perfil de búsqueda inicial** — keywords/ubicaciones/modo de
