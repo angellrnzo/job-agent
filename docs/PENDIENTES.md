@@ -23,20 +23,17 @@ documenta los nombres.
 
 ## 2. Discord — servidor y canales (necesario para notificaciones)
 
-- [ ] Crear servidor Discord propio `job_agent` (nombre libre).
-- [ ] Estructura de canales (PLAN.md §8):
-  - Un canal por **tipo de empleo × persona** — primero hay que definir
-    los tipos. Sugerencia inicial: `#match-angel-tech`,
-    `#match-talmai-tech`, `#match-angel-ops`, `#match-talmai-ops`…
-    **Decidir la taxonomía de `job_types` contigo antes de crear los
-    canales** (queda en `search_profiles.job_types` y `jobs.job_type`).
-  - Un canal conjunto `#matches` con todo.
-- [ ] Invitar el bot de NexusLib (`1576775357464449097`) al servidor y
-  darle permisos: Ver canal, Enviar mensajes, Insertar enlaces,
-  Adjuntar archivos (para CVs adaptados si se comparten).
-- [ ] Pasar el **guild ID** del servidor nuevo (modo desarrollador →
-  clic derecho en el servidor) — el token del bot ya está en
-  `master_nexuslib/_local/discord_bot_token.txt`.
+- [x] Servidor Discord creado: https://discord.gg/3uxWFJNUr
+- [x] `DISCORD_GUILD_ID=1579138564728295444` guardado en `job_agent/.env`
+- [x] Taxonomía de `job_types` definida:
+  `bim-estructural`, `gis-geomatica`, `datos-ambientales`.
+- [ ] Crear canales: uno por tipo × persona +
+    `#match-angel-bim-estructural`, `#match-talmai-bim-estructural`,
+    `#match-angel-gis-geomatica`, `#match-talmai-gis-geomatica`,
+    `#match-angel-datos-ambientales`, `#match-talmai-datos-ambientales`,
+    y canal conjunto `#matches`.
+- [ ] Invitar el bot de NexusLib (`1576775357464449097`) con permisos:
+  Ver canal, Enviar mensajes, Insertar enlaces, Adjuntar archivos.
 
 ## 3. Keys de fuentes de empleo (Fase 2 — conectores)
 
