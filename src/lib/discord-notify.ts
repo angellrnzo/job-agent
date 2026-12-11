@@ -155,11 +155,16 @@ export async function notifyJobMatch({
 		channels.map((ch) => postToChannel(ch, content)),
 	);
 
-	const specific = specificChannel
-		? results[0].status === "fulfilled" && results[0].value
-		: false;
-	const conjunto = results[results.length - 1].status === "fulfilled" &&
-		results[results.length - 1].value;
+	let specific = false;
+	let conjunto = false;
+
+	for (let i = 0; i < results.length; i++) {
+		const r = results[i];
+		if (r.status === "fulfilled" && r.value) {
+			if (i === 0 && specificChannel) specific = true;
+			if (i === results.length - 1) conjunto = true;
+		}
+	}
 
 	return { specific, conjunto };
 }
