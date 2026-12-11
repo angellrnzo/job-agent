@@ -75,7 +75,43 @@ JobsPipe, DataForSEO, TheirStack, Apify — ver `docs/FUENTES.md`.
   (sugerencia: `lucide-react` + componentes propios sobre Tailwind;
   shadcn/ui si prefieres base lista). Confirmar o delegar.
 
-## 5. Cuando esté todo lo anterior (pre-Fase 4)
+## 5. Ingesta semanal automatizada (lunes 09:00)
+
+- [x] `scripts/run-weekly-ingest.ps1` — script de PowerShell para ejecutar
+  `npm run ingest` con placeholders para las API keys de fuentes con auth.
+- [x] `scripts/run-weekly-ingest.bat` — wrapper de doble clic.
+- [x] `scripts/setup-weekly-task.ps1` — crea tarea programada de Windows
+  (lunes 09:00). Ejecutar como Administrador una sola vez.
+
+### Cómo activar la ingesta semanal
+
+1. Edita `job_agent/scripts/run-weekly-ingest.ps1` y reemplaza los
+   placeholders `TU_..._AQUI` con tus propias API keys (InfoJobs, Adzuna,
+   Jooble, Himalayas, JSearch). Las consigues en los portales indicados en
+   cada comentario del script.
+2. Ejecuta `scripts/setup-weekly-task.ps1` como Administrador para crear
+   la tarea programada (lunes 09:00).
+3. O ejecuta manualmente `scripts/run-weekly-ingest.bat` cuando quieras
+   probar la ingesta.
+
+### Fuentes con clave (agregar al script)
+
+| Variable | Portal | Fuente |
+| :--- | :--- | :--- |
+| `INFOJOBS_APP_ID` / `INFOJOBS_APP_SECRET` | developer.infojobs.net | InfoJobs (ES) |
+| `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` | developer.adzuna.com | Adzuna (19 países) |
+| `JOOBLE_KEY_ES` / `JOOBLE_KEY_PT` / `JOOBLE_KEY_BR` | jooble.org | Jooble (ES/PT/BR) |
+| `HIMALAYAS_API_KEY` | himalayas.app | Remoto global |
+| `JSEARCH_API_KEY` | rapidapi.com | Google Jobs (200 req/mes) |
+
+### Fuentes sin clave (ya funcionan)
+
+Greenhouse, Lever, Remotive, Arbeitnow — ya integradas en
+`src/lib/sources/`.
+
+---
+
+## 6. Cuando esté todo lo anterior (pre-Fase 4)
 
 - [ ] Decidir hosting del panel (Vercel hobby sirve; o `next start` en
   la PC si es uso personal — el MCP puede ser local por stdio).
