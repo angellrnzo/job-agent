@@ -1,3 +1,7 @@
+// Forzar resolución IPv4 primero (GitHub Actions no tiene IPv6 confiable a Supabase)
+import dns from "node:dns";
+dns.setDefaultResultOrder("ipv4first");
+
 // Las variables de entorno se inyectan desde el entorno (local: .env vía scripts/*.ps1;
 // CI: GitHub Actions secrets en .github/workflows/ingest.yml).
 async function main() {
