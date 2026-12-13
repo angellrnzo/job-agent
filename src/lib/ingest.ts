@@ -1,8 +1,4 @@
-import { eq } from "drizzle-orm";
-import { db } from "@/db";
-import { jobs, searchProfiles, jobPersonaMatch } from "@/db/schema";
-import { fingerprint } from "./normalize";
-import type {
+import {
 	IngestResult,
 	JobSourceAdapter,
 	SourceRunStats,
@@ -21,6 +17,14 @@ import {
 } from "./search-profiles";
 import { findMatches } from "./matching";
 import { notifyJobMatch } from "./discord-notify";
+import { fingerprint } from "./normalize";
+import {
+	ensureSearchProfile,
+	getActiveSearchProfiles,
+	insertJob,
+	upsertJobPersonaMatch,
+	updateSearchProfilesLastRun,
+} from "../db/supabase";
 
 function listEnv(name: string): string[] {
 	return (process.env[name] ?? "")
@@ -84,43 +88,25 @@ export function buildAdapters(): JobSourceAdapter[] {
 }
 
 /**
- * Asegura que los search_profiles definidos en SEARCH_PROFILES existan en la
- * base de datos. Los inserta si no están (por nombre).
- */
-async function ensureSearchProfiles(): Promise<void> {
-	for (const input of SEARCH_PROFILES) {
-		const existing = await db
-			.select({ id: searchProfiles.id })
-			.from(searchProfiles)
-			.where(eq(searchProfiles.name, input.name))
-			.limit(1);
-
-		if (existing.length === 0) {
-			await db.insert(searchProfiles).values(toSearchProfileInsert(input));
-		}
-	}
-}
-
-/**
  * Ejecuta la ingesta completa:
- * 1. Asegura search_profiles en BD
+ * 1. Asegura search_profiles en BD (vía Supabase JS/REST)
  * 2. Para cada adaptador, fetchJobs + insert con deduplicación por fingerprint
  * 3. Para cada job NUEVO insertado, calcula match contra todos los perfiles
  * 4. Inserta/actualiza job_persona_match para los matches que superan el umbral
  * 5. Notifica por Discord los matches nuevos
+ * 6. Actualiza last_run_at de los perfiles activos
  */
 export async function runIngest(): Promise<IngestResult> {
 	const startedAt = new Date();
 	const sources: SourceRunStats[] = [];
 
-	// 1. Asegurar perfiles de búsqueda
-	await ensureSearchProfiles();
+	// 1. Asegurar perfiles de búsqueda (vía Supabase JS)
+	for (const input of SEARCH_PROFILES) {
+		await ensureSearchProfile(toSearchProfileInsert(input));
+	}
 
-	// Cargar perfiles activos para matching
-	const activeProfiles = await db
-		.select()
-		.from(searchProfiles)
-		.where(eq(searchProfiles.isActive, true));
+	// Cargar perfiles activos para matching (vía Supabase JS)
+	const activeProfiles = await getActiveSearchProfiles();
 
 	for (const adapter of buildAdapters()) {
 		const stats: SourceRunStats = {
@@ -140,52 +126,38 @@ export async function runIngest(): Promise<IngestResult> {
 					job.title,
 					job.location
 				);
-				const inserted = await db
-					.insert(jobs)
-					.values({
-						fingerprint: fp,
-						title: job.title,
-						company: job.company,
-						location: job.location,
-						workMode: job.workMode,
-						jobType: job.jobType,
-						salaryMin: job.salaryMin,
-						salaryMax: job.salaryMax,
-						salaryCurrency: job.salaryCurrency,
-						descriptionClean: job.descriptionClean,
-						applyUrl: job.applyUrl,
-						source: job.source,
-						publishedAt: job.publishedAt,
-					})
-					.onConflictDoNothing({ target: jobs.fingerprint })
-					.returning({ id: jobs.id });
+
+				const jobId = await insertJob({
+					fingerprint: fp,
+					title: job.title,
+					company: job.company,
+					location: job.location,
+					work_mode: job.workMode,
+					job_type: job.jobType,
+					salary_min: job.salaryMin,
+					salary_max: job.salaryMax,
+					salary_currency: job.salaryCurrency,
+					description_clean: job.descriptionClean,
+					apply_url: job.applyUrl,
+					source: job.source,
+					published_at: job.publishedAt?.toISOString() ?? null,
+				});
 
 				// Solo procesar matching si el job es nuevo (no duplicado)
-				if (inserted.length > 0) {
+				if (jobId) {
 					stats.inserted += 1;
-					const jobId = inserted[0].id;
 
 					// 2. Calcular matches contra perfiles activos
-					const matches = findMatches(job, activeProfiles);
+					const matches = findMatches(job, activeProfiles as any);
 
 					for (const match of matches) {
 						// 3. Upsert en job_persona_match
-						await db
-							.insert(jobPersonaMatch)
-							.values({
-								jobId,
-								persona: match.persona,
-								matchScore: match.matchScore,
-								agentNotes: `Match automático — keywords: ${match.matchedKeywords.join(", ")}`,
-							})
-							.onConflictDoUpdate({
-								target: [jobPersonaMatch.jobId, jobPersonaMatch.persona],
-								set: {
-									matchScore: match.matchScore,
-									agentNotes: `Match automático — keywords: ${match.matchedKeywords.join(", ")}`,
-									updatedAt: new Date(),
-								},
-							});
+						await upsertJobPersonaMatch({
+							jobId,
+							persona: match.persona,
+							matchScore: match.matchScore,
+							agentNotes: `Match automático — keywords: ${match.matchedKeywords.join(", ")}`,
+						});
 
 						// 4. Notificar por Discord si supera el umbral
 						if (match.matchScore >= MATCH_THRESHOLD) {
@@ -217,10 +189,7 @@ export async function runIngest(): Promise<IngestResult> {
 	}
 
 	try {
-		await db
-			.update(searchProfiles)
-			.set({ lastRunAt: startedAt })
-			.where(eq(searchProfiles.isActive, true));
+		await updateSearchProfilesLastRun(startedAt);
 	} catch {
 		// Perfiles opcionales; no tumba la ingesta.
 	}
