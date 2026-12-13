@@ -87,7 +87,7 @@ export async function getActiveSearchProfiles(): Promise<
   const sb = getSupabaseClient();
   const { data, error } = await sb
     .from("search_profiles")
-    .select("id, name, persona, keywords, locations, work_mode, job_types, match_score_threshold")
+    .select("id, name, keywords, locations, work_mode, job_types, match_score_threshold")
     .eq("is_active", true);
 
   if (error) {
@@ -97,7 +97,6 @@ export async function getActiveSearchProfiles(): Promise<
   return (data ?? []).map((row: any) => ({
     id: row.id,
     name: row.name,
-    persona: row.persona,
     keywords: row.keywords ?? [],
     locations: row.locations ?? [],
     work_mode: row.work_mode,
