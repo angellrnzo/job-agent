@@ -1,6 +1,14 @@
 // Forzar resolución IPv4 primero (GitHub Actions no tiene IPv6 confiable a Supabase)
 import dns from "node:dns";
-dns.setDefaultResultOrder("ipv4first");
+const _lookup = dns.lookup;
+dns.lookup = (hostname: string, options: any, callback?: any) => {
+  if (typeof options === "function") {
+    callback = options;
+    options = {};
+  }
+  options = { ...options, family: 4 };
+  return _lookup(hostname, options, callback);
+};
 
 // Las variables de entorno se inyectan desde el entorno (local: .env vía scripts/*.ps1;
 // CI: GitHub Actions secrets en .github/workflows/ingest.yml).
