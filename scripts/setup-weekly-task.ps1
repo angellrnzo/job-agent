@@ -1,7 +1,7 @@
 #===============================================================================
-# setup-weekly-task.ps1 — Crear tarea programada de Windows (lunes 09:00)
+# setup-weekly-task.ps1 — Crear tarea programada de Windows (lun, mie, vie 09:00)
 #===============================================================================
-# Ejecutar como Administrador una sola vez para programar la ingesta semanal.
+# Ejecutar como Administrador una sola vez para programar la ingesta automática.
 #===============================================================================
 
 $ErrorActionPreference = "Stop"
@@ -13,13 +13,13 @@ $taskName = "job_agent_ingesta_semanal"
 $action   = New-ScheduledTaskAction -Execute "powershell.exe" `
     -Argument "-ExecutionPolicy Bypass -File `"$ps1Path`""
 
-# Lunes a las 09:00
-$trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 09am
+# Lunes, miércoles y viernes a las 09:00
+$trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Wednesday,Friday -At 09am
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType S4U
 
 Register-ScheduledTask -TaskName $taskName -Action $action `
     -Trigger $trigger -Settings $settings -Principal $principal `
-    -Description "Ingesta semanal de ofertas de empleo para job_agent (lunes 09:00)"
+    -Description "Ingesta automática de ofertas de empleo para job_agent (lunes, miércoles y viernes 09:00)"
 
-Write-Host "Tarea programada '$taskName' creada. Se ejecutará los lunes a las 09:00." -ForegroundColor Green
+Write-Host "Tarea programada '$taskName' creada. Se ejecutará los lunes, miércoles y viernes a las 09:00." -ForegroundColor Green

@@ -11,6 +11,9 @@ import { GreenhouseAdapter } from "./sources/greenhouse";
 import { LeverAdapter } from "./sources/lever";
 import { RemotiveAdapter } from "./sources/remotive";
 import { ArbeitnowAdapter } from "./sources/arbeitnow";
+import { JoobleAdapter } from "./sources/jooble";
+import { HimalayasAdapter } from "./sources/himalayas";
+import { JSearchAdapter } from "./sources/jsearch";
 import {
 	SEARCH_PROFILES,
 	toSearchProfileInsert,
@@ -34,6 +37,49 @@ export function buildAdapters(): JobSourceAdapter[] {
 	if (lever.length) adapters.push(new LeverAdapter(lever));
 	adapters.push(new RemotiveAdapter());
 	adapters.push(new ArbeitnowAdapter());
+
+	// Keywords de búsqueda para fuentes agregadoras (ES / LATAM / remoto)
+	const defaultKeywords = [
+		"BIM",
+		"GIS",
+		"modelador estructural",
+		"geomática",
+		"datos ambientales",
+		"remote",
+		"teletrabajo",
+	];
+
+	// Jooble ES
+	const joobleKey = process.env.JOOBLE_KEY_ES;
+	if (joobleKey) {
+		adapters.push(new JoobleAdapter(joobleKey, defaultKeywords, "España"));
+	}
+
+	// Himalayas (remoto global)
+	const himalayasKey = process.env.HIMALAYAS_API_KEY;
+	if (himalayasKey) {
+		adapters.push(new HimalayasAdapter(himalayasKey, defaultKeywords));
+	}
+
+	// JSearch (RapidAPI — Google Jobs, España)
+	const jsearchKey = process.env.JSEARCH_API_KEY;
+	if (jsearchKey) {
+		adapters.push(new JSearchAdapter(jsearchKey, defaultKeywords));
+	}
+
+	// InfoJobs — pendiente de registro (app registration cerrado en InfoJobs)
+	// Cuando se abra, agregar: import { InfoJobsAdapter } from "./sources/infojobs";
+	// y descomentar el bloque abajo:
+	/*
+	const infojobsId = process.env.INFOJOBS_APP_ID;
+	const infojobsSecret = process.env.INFOJOBS_APP_SECRET;
+	if (infojobsId && infojobsSecret) {
+		const keywords = listEnv("INFOJOBS_KEYWORDS") || defaultKeywords;
+		const province = process.env.INFOJOBS_PROVINCE ?? undefined;
+		adapters.push(new InfoJobsAdapter(infojobsId, infojobsSecret, keywords, province));
+	}
+	*/
+
 	return adapters;
 }
 
