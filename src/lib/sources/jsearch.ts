@@ -64,14 +64,14 @@ export class JSearchAdapter implements JobSourceAdapter {
 
       const data = (await res.json()) as JSearchResponse;
       for (const j of data.jobs ?? []) {
-        const description = stripHtml(j.job_description);
+        const description = stripHtml(j.job_description ?? undefined);
         const workMode = detectWorkMode(
-          `${j.job_title} ${j.job_city} ${j.job_country} ${description ?? ""}`
+          `${j.job_title ?? ""} ${j.job_city ?? ""} ${j.job_country ?? ""} ${description ?? ""}`
         );
 
         out.push({
-          title: j.job_title,
-          company: j.employer_name,
+          title: j.job_title ?? "Sin título",
+          company: j.employer_name ?? "Empresa no indicada",
           location: j.job_city
             ? `${j.job_city}, ${j.job_country}`
             : j.job_country || null,

@@ -39,7 +39,6 @@ export async function getSearchProfileId(name: string): Promise<string | null> {
  */
 export async function ensureSearchProfile(input: {
   name: string;
-  persona: string;
   keywords: string[];
   locations: string[];
   workMode: string;
@@ -54,7 +53,6 @@ export async function ensureSearchProfile(input: {
     .from("search_profiles")
     .insert({
       name: input.name,
-      persona: input.persona,
       keywords: input.keywords,
       locations: input.locations,
       work_mode: input.workMode,
@@ -110,6 +108,7 @@ export async function getActiveSearchProfiles(): Promise<
 
 /**
  * Inserta un job con deduplicación por fingerprint. Devuelve el id si se insertó, null si ya existía.
+ * Usa select primero para verificar existencia, luego insert solo si no existe.
  */
 export async function insertJob(job: {
   fingerprint: string;
@@ -127,34 +126,40 @@ export async function insertJob(job: {
   published_at: string | null;
 }): Promise<string | null> {
   const sb = getSupabaseClient();
+
+  // 1. Verificar si ya existe este fingerprint
+  const { data: existing } = await sb
+    .from("jobs")
+    .select("id")
+    .eq("fingerprint", job.fingerprint)
+    .limit(1);
+
+  if (existing && existing.length > 0) {
+    return null; // duplicado, no insertar
+  }
+
+  // 2. Insertar nuevo job
   const { data, error } = await sb
     .from("jobs")
-    .upsert(
-      {
-        fingerprint: job.fingerprint,
-        title: job.title,
-        company: job.company,
-        location: job.location,
-        work_mode: job.work_mode,
-        job_type: job.job_type,
-        salary_min: job.salary_min,
-        salary_max: job.salary_max,
-        salary_currency: job.salary_currency,
-        description_clean: job.description_clean,
-        apply_url: job.apply_url,
-        source: job.source,
-        published_at: job.published_at,
-      },
-      { onConflict: ["fingerprint"] }
-    )
+    .insert({
+      fingerprint: job.fingerprint,
+      title: job.title,
+      company: job.company,
+      location: job.location,
+      work_mode: job.work_mode,
+      job_type: job.job_type,
+      salary_min: job.salary_min,
+      salary_max: job.salary_max,
+      salary_currency: job.salary_currency,
+      description_clean: job.description_clean,
+      apply_url: job.apply_url,
+      source: job.source,
+      published_at: job.published_at,
+    })
     .select("id")
     .single();
 
   if (error) {
-    // Si es error de unique violation (fingerprint duplicado), tratamos como no insertado
-    if (error.code === "23505" || error.message?.includes("duplicate")) {
-      return null;
-    }
     console.error(`supabase insertJob(${job.fingerprint}): ${error.message}`);
     return null;
   }
@@ -162,7 +167,7 @@ export async function insertJob(job: {
 }
 
 /**
- * Upsert de job_persona_match.
+ * Upsert de job_persona_match. Usa select primero para evitar errores de upsert.
  */
 export async function upsertJobPersonaMatch({
   jobId,
@@ -176,21 +181,45 @@ export async function upsertJobPersonaMatch({
   agentNotes: string;
 }): Promise<void> {
   const sb = getSupabaseClient();
-  const { error } = await sb
+
+  // Verificar si ya existe esta combinación
+  const { data: existing } = await sb
     .from("job_persona_match")
-    .upsert(
-      {
-        job_id: jobId,
-        persona,
+    .select("id")
+    .eq("job_id", jobId)
+    .eq("persona", persona)
+    .limit(1);
+
+  if (existing && existing.length > 0) {
+    // Actualizar existente
+    const { error } = await sb
+      .from("job_persona_match")
+      .update({
         match_score: matchScore,
         agent_notes: agentNotes,
         updated_at: new Date().toISOString(),
-      },
-      { onConflict: ["job_id", "persona"] }
-    );
+      })
+      .eq("job_id", jobId)
+      .eq("persona", persona);
+
+    if (error) {
+      console.error(`supabase upsertJobPersonaMatch update(${jobId},${persona}): ${error.message}`);
+    }
+    return;
+  }
+
+  // Insertar nuevo
+  const { error } = await sb
+    .from("job_persona_match")
+    .insert({
+      job_id: jobId,
+      persona,
+      match_score: matchScore,
+      agent_notes: agentNotes,
+    });
 
   if (error) {
-    console.error(`supabase upsertJobPersonaMatch(${jobId},${persona}): ${error.message}`);
+    console.error(`supabase upsertJobPersonaMatch insert(${jobId},${persona}): ${error.message}`);
   }
 }
 

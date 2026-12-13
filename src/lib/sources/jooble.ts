@@ -15,6 +15,19 @@ interface JoobleResponse {
   offers?: JoobleOffer[];
 }
 
+function parseJoobleSalary(salary?: string): { min: number | null; max: number | null; currency: string | null } {
+  if (!salary) return { min: null, max: null, currency: null };
+  const match = salary.match(/([\d\.]+)\s*[-–]\s*([\d\.]+)\s*([A-Z]{3})/);
+  if (match) {
+    return { min: parseFloat(match[1]), max: parseFloat(match[2]), currency: match[3] };
+  }
+  const match2 = salary.match(/([\d\.]+)\s*([A-Z]{3})/);
+  if (match2) {
+    return { min: parseFloat(match2[1]), max: null, currency: match2[2] };
+  }
+  return { min: null, max: null, currency: null };
+}
+
 export class JoobleAdapter implements JobSourceAdapter {
   name = "jooble";
 
@@ -63,20 +76,21 @@ export class JoobleAdapter implements JobSourceAdapter {
 
       const data = (await res.json()) as JoobleResponse;
       for (const o of data.offers ?? []) {
-        const description = stripHtml(o.snippet);
+        const description = stripHtml(o.snippet ?? undefined);
+        const salary = parseJoobleSalary(o.salary);
         const workMode = detectWorkMode(
-          `${o.title} ${o.location} ${description ?? ""}`
+          `${o.title ?? ""} ${o.location ?? ""} ${description ?? ""}`
         );
 
         out.push({
-          title: o.title,
-          company: o.company,
+          title: o.title ?? "Sin título",
+          company: o.company ?? "Empresa no indicada",
           location: o.location || null,
           workMode,
           jobType: "general",
-          salaryMin: null,
-          salaryMax: null,
-          salaryCurrency: null,
+          salaryMin: salary.min,
+          salaryMax: salary.max,
+          salaryCurrency: salary.currency,
           descriptionClean: description,
           applyUrl: o.link ?? null,
           source: this.name,

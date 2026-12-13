@@ -122,10 +122,7 @@ export const MATCH_THRESHOLD = 40;
 /**
  * Convierte un SearchProfileInput en el formato de inserción de Drizzle.
  */
-export function toSearchProfileInsert(input: SearchProfileInput): Omit<
-	SearchProfile,
-	"id" | "createdAt"
-> {
+export function toSearchProfileInsert(input: SearchProfileInput) {
 	return {
 		name: input.name,
 		keywords: input.keywords,

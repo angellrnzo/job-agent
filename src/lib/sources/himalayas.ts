@@ -66,8 +66,8 @@ export class HimalayasAdapter implements JobSourceAdapter {
         );
 
         out.push({
-          title: j.title,
-          company: j.company_name,
+          title: j.title ?? "Sin título",
+          company: j.company_name ?? "Empresa no indicada",
           location: j.location || null,
           workMode: workMode === "unknown" ? "remote" : workMode,
           jobType: "general",
