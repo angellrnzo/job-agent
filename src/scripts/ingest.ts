@@ -1,5 +1,5 @@
-process.loadEnvFile(".env");
-
+// Las variables de entorno se inyectan desde el entorno (local: .env vía scripts/*.ps1;
+// CI: GitHub Actions secrets en .github/workflows/ingest.yml).
 async function main() {
   const { runIngest } = await import("@/lib/ingest");
   const result = await runIngest();
