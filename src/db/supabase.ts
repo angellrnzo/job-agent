@@ -76,18 +76,16 @@ export async function getActiveSearchProfiles(): Promise<
   Array<{
     id: string;
     name: string;
-    persona: string;
     keywords: string[];
     locations: string[];
     work_mode: string;
     job_types: string[];
-    match_score_threshold?: number;
   }>
 > {
   const sb = getSupabaseClient();
   const { data, error } = await sb
     .from("search_profiles")
-    .select("id, name, keywords, locations, work_mode, job_types, match_score_threshold")
+    .select("id, name, keywords, locations, work_mode, job_types")
     .eq("is_active", true);
 
   if (error) {
@@ -101,7 +99,6 @@ export async function getActiveSearchProfiles(): Promise<
     locations: row.locations ?? [],
     work_mode: row.work_mode,
     job_types: row.job_types ?? [],
-    match_score_threshold: row.match_score_threshold,
   }));
 }
 
