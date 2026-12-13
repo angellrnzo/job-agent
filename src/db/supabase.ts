@@ -129,28 +129,30 @@ export async function insertJob(job: {
   const sb = getSupabaseClient();
   const { data, error } = await sb
     .from("jobs")
-    .insert({
-      fingerprint: job.fingerprint,
-      title: job.title,
-      company: job.company,
-      location: job.location,
-      work_mode: job.work_mode,
-      job_type: job.job_type,
-      salary_min: job.salary_min,
-      salary_max: job.salary_max,
-      salary_currency: job.salary_currency,
-      description_clean: job.description_clean,
-      apply_url: job.apply_url,
-      source: job.source,
-      published_at: job.published_at,
-    })
+    .upsert(
+      {
+        fingerprint: job.fingerprint,
+        title: job.title,
+        company: job.company,
+        location: job.location,
+        work_mode: job.work_mode,
+        job_type: job.job_type,
+        salary_min: job.salary_min,
+        salary_max: job.salary_max,
+        salary_currency: job.salary_currency,
+        description_clean: job.description_clean,
+        apply_url: job.apply_url,
+        source: job.source,
+        published_at: job.published_at,
+      },
+      { onConflict: ["fingerprint"] }
+    )
     .select("id")
-    .onConflict("fingerprint")
     .single();
 
   if (error) {
     // Si es error de unique violation (fingerprint duplicado), tratamos como no insertado
-    if (error.code === "23505") {
+    if (error.code === "23505" || error.message?.includes("duplicate")) {
       return null;
     }
     console.error(`supabase insertJob(${job.fingerprint}): ${error.message}`);

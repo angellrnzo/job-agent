@@ -60,9 +60,9 @@ export class HimalayasAdapter implements JobSourceAdapter {
 
       const data = (await res.json()) as HimalayasResponse;
       for (const j of data.jobs ?? []) {
-        const description = stripHtml(j.description);
+        const description = stripHtml(j.description ?? undefined);
         const workMode = detectWorkMode(
-          `${j.title} ${j.location} ${description ?? ""}`
+          `${j.title ?? ""} ${j.location ?? ""} ${description ?? ""}`
         );
 
         out.push({
