@@ -34,3 +34,11 @@ drizzle/meta.json
 
 # Logs
 *.log
+
+# Exports y análisis (contienen datos sensibles y claves de API)
+exports/
+analiza_db.py
+check_job_persona.py
+export_full.py
+generar_excel_y_reporte.py
+exports_export_db.py

@@ -163,7 +163,10 @@ export async function insertJob(job: {
 }
 
 /**
- * Upsert de job_persona_match. Usa select primero para evitar errores de upsert.
+ * Upsert de job_persona_match.
+ * Nota: La tabla job_persona_match NO tiene columna 'id', por lo que no se
+ * puede usar .select("id") ni .upsert() con onConflict directamente.
+ * Se usa select por (job_id, persona) para detectar existencia, luego insert/update.
  */
 export async function upsertJobPersonaMatch({
   jobId,
@@ -178,10 +181,10 @@ export async function upsertJobPersonaMatch({
 }): Promise<void> {
   const sb = getSupabaseClient();
 
-  // Verificar si ya existe esta combinación
+  // Verificar si ya existe esta combinación (sin usar columna 'id' que no existe)
   const { data: existing } = await sb
     .from("job_persona_match")
-    .select("id")
+    .select("job_id, persona")
     .eq("job_id", jobId)
     .eq("persona", persona)
     .limit(1);

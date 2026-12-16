@@ -1,6 +1,7 @@
 import {
 	IngestResult,
 	JobSourceAdapter,
+	NormalizedJob,
 	SourceRunStats,
 } from "./sources/types";
 import { GreenhouseAdapter } from "./sources/greenhouse";
@@ -17,7 +18,7 @@ import {
 } from "./search-profiles";
 import { findMatches } from "./matching";
 import { notifyJobMatch } from "./discord-notify";
-import { fingerprint } from "./normalize";
+import { fingerprint, normalizeText } from "./normalize";
 import {
 	ensureSearchProfile,
 	getActiveSearchProfiles,
@@ -31,6 +32,44 @@ function listEnv(name: string): string[] {
 		.split(",")
 		.map((s) => s.trim())
 		.filter(Boolean);
+}
+
+/**
+ * Clasifica automáticamente el job_type de una oferta basado en qué perfil
+ * de búsqueda tiene más keywords coincidentes con el título/descripción.
+ * Devuelve el job_type del perfil ganador, o "general" si no hay coincidencia
+ * significativa (menos de 1 keyword coincidente).
+ */
+function classifyJobType(job: NormalizedJob, profiles: any[]): string {
+	const textToSearch = normalizeText(
+		`${job.title ?? ""} ${job.descriptionClean ?? ""} ${job.company ?? ""}`
+	);
+
+	let bestProfile: any = null;
+	let bestCount = 0;
+
+	for (const profile of profiles) {
+		const keywords = Array.isArray(profile.keywords)
+			? profile.keywords
+			: [];
+		let count = 0;
+		for (const kw of keywords) {
+			if (textToSearch.includes(kw.toLowerCase())) {
+				count++;
+			}
+		}
+		if (count > bestCount) {
+			bestCount = count;
+			bestProfile = profile;
+		}
+	}
+
+	// Solo asignar un job_type específico si hay al menos 1 keyword coincidente
+	if (bestCount > 0 && bestProfile && Array.isArray(bestProfile.job_types) && bestProfile.job_types.length > 0) {
+		return bestProfile.job_types[0];
+	}
+
+	return "general";
 }
 
 export function buildAdapters(): JobSourceAdapter[] {
@@ -133,7 +172,7 @@ export async function runIngest(): Promise<IngestResult> {
 					company: job.company,
 					location: job.location,
 					work_mode: job.workMode,
-					job_type: job.jobType,
+					job_type: classifyJobType(job, activeProfiles),
 					salary_min: job.salaryMin,
 					salary_max: job.salaryMax,
 					salary_currency: job.salaryCurrency,
