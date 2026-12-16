@@ -92,14 +92,29 @@ export async function getActiveSearchProfiles(): Promise<
     console.error(`supabase getActiveSearchProfiles: ${error.message}`);
     return [];
   }
-  return (data ?? []).map((row: any) => ({
-    id: row.id,
-    name: row.name,
-    keywords: row.keywords ?? [],
-    locations: row.locations ?? [],
-    work_mode: row.work_mode,
-    jobTypes: row.job_types ?? [],
-  }));
+  return (data ?? []).map((row: any) => {
+    // PostgreSQL devuelve arrays como strings JSON vía REST API de Supabase
+    const parseArray = (val: any): string[] => {
+      if (Array.isArray(val)) return val;
+      if (typeof val === 'string') {
+        try {
+          return JSON.parse(val);
+        } catch {
+          return [];
+        }
+      }
+      return [];
+    };
+
+    return {
+      id: row.id,
+      name: row.name,
+      keywords: parseArray(row.keywords),
+      locations: parseArray(row.locations),
+      work_mode: row.work_mode,
+      jobTypes: parseArray(row.job_types),
+    };
+  });
 }
 
 /**
