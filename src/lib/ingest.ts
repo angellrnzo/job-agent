@@ -187,16 +187,25 @@ export async function runIngest(): Promise<IngestResult> {
 					stats.inserted += 1;
 
 					// 2. Calcular matches contra perfiles activos
-					const matches = findMatches(job, activeProfiles as any);
+					let matches: any[] = [];
+					try {
+						matches = findMatches(job, activeProfiles as any);
+					} catch (err) {
+						console.error(`Error calculando match para job ${jobId}:`, err);
+					}
 
 					for (const match of matches) {
 						// 3. Upsert en job_persona_match
-						await upsertJobPersonaMatch({
-							jobId,
-							persona: match.persona,
-							matchScore: match.matchScore,
-							agentNotes: `Match automático — keywords: ${match.matchedKeywords.join(", ")}`,
-						});
+						try {
+							await upsertJobPersonaMatch({
+								jobId,
+								persona: match.persona,
+								matchScore: match.matchScore,
+								agentNotes: `Match automático — keywords: ${match.matchedKeywords.join(", ")}`,
+							});
+						} catch (err) {
+							console.error(`Error guardando match job ${jobId}:`, err);
+						}
 
 						// 4. Notificar por Discord si supera el umbral
 						if (match.matchScore >= MATCH_THRESHOLD) {

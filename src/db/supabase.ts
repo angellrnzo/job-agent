@@ -130,7 +130,7 @@ export async function insertJob(job: {
     .eq("fingerprint", job.fingerprint)
     .limit(1);
 
-  if (existing && existing.length > 0) {
+  if (Array.isArray(existing) && existing.length > 0) {
     return null; // duplicado, no insertar
   }
 
@@ -189,7 +189,7 @@ export async function upsertJobPersonaMatch({
     .eq("persona", persona)
     .limit(1);
 
-  if (existing && existing.length > 0) {
+  if (Array.isArray(existing) && existing.length > 0) {
     // Actualizar existente
     const { error } = await sb
       .from("job_persona_match")
