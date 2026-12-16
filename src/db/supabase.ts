@@ -79,7 +79,7 @@ export async function getActiveSearchProfiles(): Promise<
     keywords: string[];
     locations: string[];
     work_mode: string;
-    job_types: string[];
+    jobTypes: string[];
   }>
 > {
   const sb = getSupabaseClient();
@@ -98,7 +98,7 @@ export async function getActiveSearchProfiles(): Promise<
     keywords: row.keywords ?? [],
     locations: row.locations ?? [],
     work_mode: row.work_mode,
-    job_types: row.job_types ?? [],
+    jobTypes: row.job_types ?? [],
   }));
 }
 

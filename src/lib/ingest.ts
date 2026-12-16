@@ -65,8 +65,8 @@ function classifyJobType(job: NormalizedJob, profiles: any[]): string {
 	}
 
 	// Solo asignar un job_type específico si hay al menos 1 keyword coincidente
-	if (bestCount > 0 && bestProfile && Array.isArray(bestProfile.job_types) && bestProfile.job_types.length > 0) {
-		return bestProfile.job_types[0];
+	if (bestCount > 0 && bestProfile && Array.isArray(bestProfile.jobTypes) && bestProfile.jobTypes.length > 0) {
+		return bestProfile.jobTypes[0];
 	}
 
 	return "general";
